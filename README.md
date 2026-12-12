@@ -59,6 +59,8 @@ SQA::Chart.display(spec)                                   # any spec, in the te
 ## Development
 
 ```bash
-bundle exec rake test       # or: asgard test
-asgard quality              # tests + coverage, RuboCop, Flog, Flay, Reek
+asgard test                 # the suite (bundle exec minitest)
+asgard quality              # every quality gate: tests + coverage, RuboCop, Flog, Flay, Reek, ...
+asgard build                # build the gem behind the quality gate
+asgard help                 # everything else
 ```
