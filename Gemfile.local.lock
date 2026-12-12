@@ -37,7 +37,7 @@ PATH
 PATH
   remote: .
   specs:
-    sqa-chart (0.1.0)
+    sqa-chart (0.0.1)
       sqa (>= 0.1.0)
 
 GEM
@@ -359,7 +359,7 @@ CHECKSUMS
   simplecov (1.3.2) sha256=2a22ec1759f1b8db60881a2e038758956fc69ef93ed669be0bde0678de6d0e85
   sqa (0.4.1)
   sqa-bi (0.1.0)
-  sqa-chart (0.1.0)
+  sqa-chart (0.0.1)
   sqa-tai (0.4.0)
   sqlite3 (2.10.2) sha256=f1ea68cd3287f8a49f39a088ac9e4bd0ef4e7f394c3d4a60dd4c7e44b0566964
   strings (0.2.1) sha256=933293b3c95cf85b81eb44b3cf673e3087661ba739bbadfeadf442083158d6fb

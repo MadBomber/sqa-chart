@@ -1,0 +1,177 @@
+# MkDocs configuration for SQA::Chart documentation
+#
+#   pip install -r docs/requirements.txt
+#   mkdocs serve            # live preview at http://127.0.0.1:8000
+#   mkdocs build --strict   # what CI should run: broken links fail the build
+site_name: SQA::Chart — Terminal Price Charts
+site_description: Vega-Lite charts of SQA market data, rendered with vl-convert and shown inline in iTerm2
+site_author: Dewayne VanHoozer
+site_url: https://madbomber.github.io/sqa-chart
+copyright: Copyright &copy; 2026 Dewayne VanHoozer
+
+# Repository information
+repo_name: madbomber/sqa-chart
+repo_url: https://github.com/MadBomber/sqa-chart
+edit_uri: edit/main/docs/
+
+# Configuration
+theme:
+  name: material
+
+  # Color scheme - default to dark mode (the charts themselves are dark-themed)
+  palette:
+    # Palette toggle for dark mode (default)
+    - scheme: slate
+      primary: indigo
+      accent: cyan
+      toggle:
+        icon: material/brightness-7
+        name: Switch to light mode
+
+    # Palette toggle for light mode
+    - scheme: default
+      primary: indigo
+      accent: cyan
+      toggle:
+        icon: material/brightness-4
+        name: Switch to dark mode
+
+  # Typography
+  font:
+    text: Roboto
+    code: Roboto Mono
+
+  # Theme features
+  features:
+    # Navigation
+    - navigation.instant
+    - navigation.tracking
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.path
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+
+    # Table of contents
+    - toc.follow
+
+    # Search
+    - search.suggest
+    - search.highlight
+    - search.share
+
+    # Header
+    - header.autohide
+
+    # Content
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+    - content.tooltips
+    - content.action.edit
+    - content.action.view
+
+# Link and reference validation. With --strict these become build errors,
+# which is what keeps the cross-references in this site honest.
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn
+
+# Plugins
+plugins:
+  - search:
+      separator: '[\s\-,:!=\[\]()"`/]+|\.(?!\d)|&[lg]t;|(?!\b)(?=[A-Z][a-z])'
+
+# Extensions
+markdown_extensions:
+  # Python Markdown
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      title: On this page
+
+  # Python Markdown Extensions
+  - pymdownx.betterem:
+      smart_enable: all
+  - pymdownx.caret
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.magiclink:
+      repo_url_shorthand: true
+      user: madbomber
+      repo: sqa-chart
+  - pymdownx.mark
+  - pymdownx.smartsymbols
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.tilde
+
+# Extra CSS
+extra_css:
+  - assets/css/custom.css
+
+# Social media and extra configuration
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/madbomber/sqa-chart
+      name: SQA::Chart on GitHub
+    - icon: fontawesome/solid/gem
+      link: https://rubygems.org/gems/sqa-chart
+      name: SQA::Chart on RubyGems
+
+# Navigation: two documentation sets (the CLI, and integrating the library)
+# behind a shared Home / Getting Started, with the API reference last.
+nav:
+  - Home: index.md
+  - Getting Started:
+    - Installation: getting-started/installation.md
+    - How It Works: getting-started/how-it-works.md
+  - CLI Guide:
+    - cli/index.md
+    - Command Reference: cli/usage.md
+    - Recipes: cli/recipes.md
+    - Output Formats: cli/output-formats.md
+    - Troubleshooting: cli/troubleshooting.md
+  - Integration Guide:
+    - integration/index.md
+    - Quick Start: integration/quick-start.md
+    - Market Data: integration/market-data.md
+    - Building Specs: integration/building-specs.md
+    - Rendering and Display: integration/rendering-and-display.md
+    - "Case Study: sqa-cli": integration/sqa-cli.md
+    - "Case Study: sqa-advisor": integration/sqa-advisor.md
+    - Testing Integrations: integration/testing.md
+  - API Reference:
+    - reference/index.md
+    - SQA::Chart: reference/chart.md
+    - SQA::Chart::PriceChart: reference/price-chart.md
+    - SQA::Chart::Series: reference/series.md
+    - SQA::Chart::Spec: reference/spec.md
+    - SQA::Chart::Theme: reference/theme.md
+    - SQA::Chart::Renderer: reference/renderer.md
+    - SQA::Chart::Terminal: reference/terminal.md
+    - SQA::Chart::CLI: reference/cli.md
+    - SQA::Chart::LaunchBundle: reference/launch-bundle.md
+  - Development: development.md

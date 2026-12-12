@@ -1,0 +1,47 @@
+/* SQA::Chart documentation styles.
+ *
+ * The rendered charts use a dark theme with a transparent background and
+ * light text (see SQA::Chart::Theme). On Material's light palette that text
+ * would vanish, so chart images sit in a dark frame in both palettes.
+ */
+
+.chart-frame {
+  background: #121212;
+  border: 1px solid #3c3c3c;
+  border-radius: 6px;
+  padding: 0.75rem;
+  margin: 1rem 0;
+}
+
+.chart-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.chart-frame figcaption,
+.diagram figcaption {
+  color: #b0b0b0;
+  font-size: 0.8rem;
+  margin-top: 0.5rem;
+  text-align: center;
+}
+
+/* Diagrams are dark-themed SVGs with transparent backgrounds. */
+.diagram {
+  background: #121212;
+  border-radius: 6px;
+  padding: 0.75rem;
+  margin: 1rem 0;
+}
+
+.diagram img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Option tables: keep the flag column from wrapping. */
+.md-typeset table:not([class]) td:first-child code {
+  white-space: nowrap;
+}

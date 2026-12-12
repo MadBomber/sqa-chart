@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 430" font-family="Helvetica, Arial, sans-serif">
+  <title>Applications integrating sqa-chart</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#e6e6e6"/>
+    </marker>
+  </defs>
+
+  <g font-size="20" font-weight="bold" fill="#e6e6e6" text-anchor="middle">
+    <text x="150" y="34">Your application</text>
+    <text x="550" y="34">sqa-chart entry points</text>
+    <text x="950" y="34">What you get</text>
+  </g>
+
+  <!-- Applications -->
+  <g font-size="17" fill="#ffffff" text-anchor="middle">
+    <rect x="20" y="60" width="260" height="90" rx="10" fill="#b45309" stroke="#fcd34d" stroke-width="2"/>
+    <text x="150" y="98" font-weight="bold">sqa-cli</text>
+    <text x="150" y="124" font-size="14">Commands::Chart (sqa chart)</text>
+
+    <rect x="20" y="180" width="260" height="90" rx="10" fill="#b45309" stroke="#fcd34d" stroke-width="2"/>
+    <text x="150" y="218" font-weight="bold">sqa-advisor</text>
+    <text x="150" y="244" font-size="14">Tools::PriceChart (LLM tool)</text>
+
+    <rect x="20" y="300" width="260" height="90" rx="10" fill="#b45309" stroke="#fcd34d" stroke-width="2"/>
+    <text x="150" y="338" font-weight="bold">your Ruby app</text>
+    <text x="150" y="364" font-size="14">script · web app · report job</text>
+  </g>
+
+  <!-- Entry points -->
+  <g font-size="17" fill="#ffffff" text-anchor="middle">
+    <rect x="400" y="60" width="300" height="90" rx="10" fill="#7e22ce" stroke="#d8b4fe" stroke-width="2"/>
+    <text x="550" y="98" font-weight="bold">SQA::Chart.show / .display</text>
+    <text x="550" y="124" font-size="14">one call: spec → PNG → imgcat</text>
+
+    <rect x="400" y="180" width="300" height="90" rx="10" fill="#7e22ce" stroke="#d8b4fe" stroke-width="2"/>
+    <text x="550" y="218" font-weight="bold">PriceChart#spec · #records</text>
+    <text x="550" y="244" font-size="14">Vega-Lite Hash + chart rows</text>
+
+    <rect x="400" y="300" width="300" height="90" rx="10" fill="#7e22ce" stroke="#d8b4fe" stroke-width="2"/>
+    <text x="550" y="338" font-weight="bold">Renderer#render · Terminal#show</text>
+    <text x="550" y="364" font-size="14">files on disk · inline display</text>
+  </g>
+
+  <!-- Results -->
+  <g font-size="17" fill="#ffffff" text-anchor="middle">
+    <rect x="820" y="60" width="260" height="90" rx="10" fill="#0e7490" stroke="#67e8f9" stroke-width="2"/>
+    <text x="950" y="98" font-weight="bold">chart in iTerm2</text>
+    <text x="950" y="124" font-size="14">inline, no files kept</text>
+
+    <rect x="820" y="180" width="260" height="90" rx="10" fill="#0e7490" stroke="#67e8f9" stroke-width="2"/>
+    <text x="950" y="218" font-weight="bold">web page</text>
+    <text x="950" y="244" font-size="14">spec JSON into vega-embed</text>
+
+    <rect x="820" y="300" width="260" height="90" rx="10" fill="#0e7490" stroke="#67e8f9" stroke-width="2"/>
+    <text x="950" y="338" font-weight="bold">report assets</text>
+    <text x="950" y="364" font-size="14">PNG/SVG/PDF + Markdown link</text>
+  </g>
+
+  <g stroke="#e6e6e6" stroke-width="2.5" marker-end="url(#arrow)" fill="none">
+    <line x1="280" y1="105" x2="396" y2="105"/>
+    <line x1="280" y1="225" x2="396" y2="335"/>
+    <line x1="280" y1="345" x2="396" y2="225"/>
+    <line x1="280" y1="345" x2="396" y2="345"/>
+    <line x1="700" y1="105" x2="816" y2="105"/>
+    <line x1="700" y1="225" x2="816" y2="225"/>
+    <line x1="700" y1="345" x2="816" y2="345"/>
+  </g>
+</svg>
