@@ -1,0 +1,18 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# sqa-chart - chart daily prices from sqa's market store inline in iTerm2.
+#
+#   sqa-chart TICKER... [options]
+#   sqa-chart --help
+#
+# Run with no arguments, -h or --help for the full usage statement.
+
+# Activate the checkout's bundle before anything else is required; a no-op
+# when this is the installed gem's executable. See SQA::Chart::LaunchBundle.
+require_relative "../lib/sqa/chart/launch_bundle"
+SQA::Chart::LaunchBundle.activate!(File.expand_path("..", __dir__))
+
+require "sqa/chart"
+
+exit SQA::Chart::CLI.start(ARGV)

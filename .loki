@@ -1,0 +1,10 @@
+# frozen_string_literal: true
+# sqa-chart — Vega-Lite charts of SQA market data, rendered to the terminal.
+
+import_up "repo_dev.loki"
+
+class Tasks
+  @@gem_name ||= "sqa-chart".freeze
+
+  header "sqa-chart v#{gem_version} — Vega-Lite charts in the terminal"
+end
