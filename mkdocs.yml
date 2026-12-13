@@ -167,6 +167,7 @@ nav:
     - reference/index.md
     - SQA::Chart: reference/chart.md
     - SQA::Chart::PriceChart: reference/price-chart.md
+    - SQA::Chart::Dashboard: reference/dashboard.md
     - SQA::Chart::Series: reference/series.md
     - SQA::Chart::Spec: reference/spec.md
     - SQA::Chart::Theme: reference/theme.md
