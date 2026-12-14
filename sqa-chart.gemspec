@@ -43,7 +43,7 @@ Gem::Specification.new do |spec|
   # All market data comes through sqa's store (SQA::Store.market); sqa-chart
   # never opens sqa.db itself. External programs (not gems): vl-convert for
   # rendering, iTerm2's imgcat for terminal display.
-  spec.add_dependency "sqa", ">= 0.1.0"
+  spec.add_dependency "sqa", ">= 0.0.39"
 
   spec.add_development_dependency "debug_me"
   spec.add_development_dependency "flay"

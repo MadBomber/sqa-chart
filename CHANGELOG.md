@@ -1,4 +1,6 @@
 ## [Unreleased]
+- Require `sqa >= 0.0.39`, the first released `sqa` backed by the SQLite
+  market store.
 
 - `SQA::Chart::Dashboard`: an interactive, single-page Vega technical
   dashboard for any ticker over the last N calendar days (default 365),
