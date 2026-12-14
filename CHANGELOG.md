@@ -1,4 +1,7 @@
 ## [Unreleased]
+
+## [0.1.1] - 2026-12-13
+
 - Require `sqa >= 0.0.39`, the first released `sqa` backed by the SQLite
   market store.
 
