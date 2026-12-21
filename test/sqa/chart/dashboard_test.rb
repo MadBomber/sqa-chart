@@ -60,6 +60,21 @@ class DashboardTest < Minitest::Test
     refute_nil first[:rsi]
   end
 
+  def test_aroon_regression_donchian_and_kama_are_in_the_data
+    last = board.data[:prices].last
+
+    %i[aroonU aroonD lrslope linreg kama donU donM donL].each { refute_nil last[it], "#{it} missing" }
+  end
+
+  def test_new_oscillators_and_overlay_toggles_are_offered
+    signals = board.spec[:signals]
+    osc     = signals.find { it[:name] == "osc" }
+
+    assert_includes osc.dig(:bind, :options), "Aroon"
+    assert_includes osc.dig(:bind, :options), "LinReg slope"
+    assert(%w[showDon showKAMA showLR].all? { |name| signals.any? { it[:name] == name } })
+  end
+
   def test_peer_missing_from_the_store_contributes_no_rows
     syms = board(peers: %w[spy qqq]).data[:peers].map { it[:sym] }.uniq
 

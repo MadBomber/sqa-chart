@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+- Dashboard: Donchian 20, KAMA 30 and LinReg 20 toggles over the price
+  (off by default, their values on a second legend line), and Aroon and
+  LinReg slope in the Oscillator menu, with reference lines at 30/70 and 0.
+
 - Indicators `donchian` (channel over the previous N days, so a breakout
   closes above it), `linearreg` (regression line over the price) and
   `linearreg_slope` (a panel with a zero line). An indicator's period is

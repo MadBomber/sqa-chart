@@ -41,14 +41,18 @@ module SQA
           natr: ->(px) { SQAI.natr(px.high, px.low, px.close) }, cci: ->(px) { SQAI.cci(px.high, px.low, px.close, period: 20) },
           willr: ->(px) { SQAI.willr(px.high, px.low, px.close) },
           obv: ->(px) { SQAI.obv(px.close, px.volume) }, mfi: ->(px) { SQAI.mfi(px.high, px.low, px.close, px.volume) },
-          vma20: ->(px) { SQAI.sma(px.volume, period: 20) }
+          vma20: ->(px) { SQAI.sma(px.volume, period: 20) },
+          kama: ->(px) { SQAI.kama(px.close, period: 30) }, linreg: ->(px) { SQAI.linearreg(px.close, period: 20) },
+          lrslope: ->(px) { SQAI.linearreg_slope(px.close, period: 20) }
         }.freeze
 
         # Multi-series indicators: the field names of the series each call returns, in order.
         MULTI_SERIES = {
           %i[bbU bbM bbL] => ->(px) { SQAI.bbands(px.close, period: 20) },
           %i[macd macdSig macdHist] => ->(px) { SQAI.macd(px.close) },
-          %i[stochK stochD] => ->(px) { SQAI.stoch(px.high, px.low, px.close, fastk_period: 14) }
+          %i[stochK stochD] => ->(px) { SQAI.stoch(px.high, px.low, px.close, fastk_period: 14) },
+          %i[aroonD aroonU] => ->(px) { SQAI.aroon(px.high, px.low, period: 14) },
+          %i[donU donM donL] => ->(px) { Indicators.donchian(px, 20) }
         }.freeze
 
         module_function

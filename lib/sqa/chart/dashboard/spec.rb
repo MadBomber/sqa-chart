@@ -27,10 +27,11 @@ module SQA
         C = {
           text: "#f2f2f2", muted: "#9aa4b2", grid: "#262c36", border: "#2b323d", panel: "#11151c",
           up: "#2ee87a", down: "#ff4d5e", upDim: "#1d6b45", downDim: "#8a2c36",
-          blue: "#4dc9ff", gold: "#ffc94d", violet: "#e08cff", orange: "#ff9f40", pink: "#ff6fae"
+          blue: "#4dc9ff", gold: "#ffc94d", violet: "#e08cff", orange: "#ff9f40", pink: "#ff6fae",
+          teal: "#5ef2d6", white: "#ffffff"
         }.freeze
 
-        OSC = ["ADX / DMI", "Stochastic", "MFI", "CCI", "Williams %R", "ATR %", "OBV"].freeze
+        OSC = ["ADX / DMI", "Stochastic", "MFI", "CCI", "Williams %R", "ATR %", "OBV", "Aroon", "LinReg slope"].freeze
 
         module_function
 
@@ -208,6 +209,8 @@ module SQA
             toggle("showBB", "Bollinger 20,2", true), toggle("showSAR", "Parabolic SAR", false),
             toggle("showVP", "Volume profile", true), toggle("showFib", "Fibonacci", false),
             toggle("showPat", "Candle patterns", true), toggle("showCross", "MA crosses", true),
+            toggle("showDon", "Donchian 20", false), toggle("showKAMA", "KAMA 30", false),
+            toggle("showLR", "LinReg 20", false),
             { name: "presetDom", update: preset_expr(options) },
             { name: "xdom", update: "presetDom",
               on: [{ events: "@calCell:click", update: "clampRange([utc(utcyear(datum.t), utcmonth(datum.t), 1), utc(utcyear(datum.t), utcmonth(datum.t) + 1, 1) - 864e5], tExtent[0], tExtent[1])" },
@@ -231,8 +234,9 @@ update: "clampRange([datum.t - 30 * 864e5, datum.t + 30 * 864e5], tExtent[0], tE
         def osc_expr(row)
           d = row
           { a: "(osc === 'ADX / DMI' ? #{d}.adx : osc === 'Stochastic' ? #{d}.stochK : osc === 'MFI' ? #{d}.mfi : " \
-               "osc === 'CCI' ? #{d}.cci : osc === 'Williams %R' ? #{d}.willr : osc === 'ATR %' ? #{d}.natr : #{d}.obv)",
-            b: "(osc === 'ADX / DMI' ? #{d}.pdi : osc === 'Stochastic' ? #{d}.stochD : null)",
+               "osc === 'CCI' ? #{d}.cci : osc === 'Williams %R' ? #{d}.willr : osc === 'ATR %' ? #{d}.natr : " \
+               "osc === 'Aroon' ? #{d}.aroonU : osc === 'LinReg slope' ? #{d}.lrslope : #{d}.obv)",
+            b: "(osc === 'ADX / DMI' ? #{d}.pdi : osc === 'Stochastic' ? #{d}.stochD : osc === 'Aroon' ? #{d}.aroonD : null)",
             c: "(osc === 'ADX / DMI' ? #{d}.mdi : null)" }
         end
 
@@ -270,7 +274,8 @@ update: "clampRange([datum.t - 30 * 864e5, datum.t + 30 * 864e5], tExtent[0], tE
               { type: "formula", as: as.to_s, expr: expr }
             end },
             { name: "oscRefsAll", values: [["ADX / DMI", 25], ["Stochastic", 20], ["Stochastic", 80], ["MFI", 20], ["MFI", 80],
-                                           ["CCI", -100], ["CCI", 100], ["Williams %R", -20], ["Williams %R", -80]].map { { osc: it[0], v: it[1] } } },
+                                           ["CCI", -100], ["CCI", 100], ["Williams %R", -20], ["Williams %R", -80],
+                                           ["Aroon", 30], ["Aroon", 70], ["LinReg slope", 0]].map { { osc: it[0], v: it[1] } } },
             { name: "oscRefs", source: "oscRefsAll", transform: [{ type: "filter", expr: "datum.osc === osc" }] }
           ]
         end

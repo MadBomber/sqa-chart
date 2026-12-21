@@ -67,9 +67,10 @@ SQA::Chart::Dashboard.refresh(%w[aapl spy qqq])  # opt-in: update the store via 
 ```
 
 The page shows candles (Heikin-Ashi, OHLC, line, area) with SMA/EMA,
-Bollinger bands, Parabolic SAR, a volume profile, a regression channel,
-Fibonacci levels, MA crosses and candle patterns; volume, RSI, MACD, a
-selectable oscillator, relative performance against the peers and drawdown
+Bollinger bands, Donchian channels, KAMA, a rolling regression line,
+Parabolic SAR, a volume profile, a regression channel, Fibonacci levels, MA
+crosses and candle patterns; volume, RSI, MACD, a selectable oscillator (ADX,
+Stochastic, MFI, CCI, Williams %R, ATR %, OBV, Aroon, regression slope), relative performance against the peers and drawdown
 panels; an overview brush, a daily-return heatmap, a snapshot grid, analyst
 ratings, gauges and return densities. Wheel zoom, drag pan, the brush and the
 range buttons move one shared window and every panel recomputes in the

@@ -108,6 +108,10 @@ on: [{ events: "[scope:mousedown, window:mouseup] > window:mousemove!", update: 
                color: color, opacity: "#{show} ? 1 : 0.4")
         end
 
+        # @param items [Array<Hash>] legend text marks
+        # @return [Array<Hash>] the same marks, moved to the legend's second line
+        def second_row(*items) = items.each { it[:encode][:update][:y] = val(38) }
+
         def panel_title(label, left: 10)
           text(x: left, y: 18, text: label, size: 13, weight: 800, color: C[:muted])
         end
@@ -238,7 +242,15 @@ interpolate: "linear")]
            line("visible", "sma50", "py", C[:gold], opacity: "showSMA ? 1 : 0"),
            line("visible", "sma200", "py", C[:violet], width: 2.5, opacity: "showSMA ? 1 : 0"),
            line("visible", "ema9", "py", C[:orange], width: 1.5, dash: [5, 3], opacity: "showEMA ? 1 : 0"),
-           line("visible", "ema21", "py", C[:pink], width: 1.5, dash: [5, 3], opacity: "showEMA ? 1 : 0")]
+           line("visible", "ema21", "py", C[:pink], width: 1.5, dash: [5, 3], opacity: "showEMA ? 1 : 0"),
+           line("visible", "kama", "py", C[:white], width: 1.8, opacity: "showKAMA ? 0.9 : 0"),
+           line("visible", "linreg", "py", C[:teal], width: 2, opacity: "showLR ? 1 : 0")] + donchian_marks
+        end
+
+        # The channel over the previous 20 days: a close above the upper line is a breakout.
+        def donchian_marks
+          %w[donU donL].map { line("visible", it, "py", C[:orange], width: 1.6, opacity: "showDon ? 0.9 : 0", interpolate: "step-after") } +
+            [line("visible", "donM", "py", C[:orange], width: 1, dash: [2, 3], opacity: "showDon ? 0.6 : 0", interpolate: "step-after")]
         end
 
         def sar_marks
@@ -287,7 +299,11 @@ interpolate: "linear")]
            legend_item(640, "EMA 21", "format(rd.ema21, ',.2f')", C[:pink], "showEMA"),
            legend_item(765, "BB 20,2", "format(rd.bbU, ',.1f') + ' / ' + format(rd.bbL, ',.1f')", C[:blue], "showBB"),
            legend_item(955, "Trend", "trend === 'linear' ? 'R² ' + format(regR2, '.2f') + ' · σ ' + format(regSd, ',.2f') : trend",
-                       "#ffffff", "trend !== 'none'")]
+                       "#ffffff", "trend !== 'none'"),
+           *second_row(legend_item(140, "Donchian 20", "format(rd.donU, ',.1f') + ' / ' + format(rd.donL, ',.1f')",
+                                   C[:orange], "showDon"),
+                       legend_item(390, "KAMA 30", "format(rd.kama, ',.2f')", C[:white], "showKAMA"),
+                       legend_item(525, "LinReg 20", "format(rd.linreg, ',.2f')", C[:teal], "showLR"))]
         end
 
         # ---- volume, RSI, MACD, oscillator, relative, drawdown ------------------
@@ -351,13 +367,13 @@ interpolate: "linear")]
         end
 
         # Second series color: +DI for ADX / DMI, %D for the stochastic.
-        OSC_B_COLOR = "osc === 'ADX / DMI' ? '#{C[:up]}' : '#{C[:gold]}'".freeze
+        OSC_B_COLOR = "osc === 'ADX / DMI' ? '#{C[:up]}' : osc === 'Aroon' ? '#{C[:down]}' : '#{C[:gold]}'".freeze
 
         def osc_panel
           refs = { type: "rule", from: { data: "oscRefs" }, interactive: false,
                    encode: { update: { x: val(0), x2: sig("W"), y: sf("posc", "v"), stroke: val(C[:muted]), strokeDash: val([4, 4]), strokeOpacity: val(0.6) } } }
           panel(:osc,
-                axes: [y_axis("posc", format: sig("osc === 'OBV' ? '.2~s' : ',.0f'"), tickCount: 4)],
+                axes: [y_axis("posc", format: sig("osc === 'OBV' ? '.2~s' : osc === 'LinReg slope' ? ',.2f' : ',.0f'"), tickCount: 4)],
                 marks: [refs, line("oscv", "a", "posc", C[:blue], width: 2), line("oscv", "b", "posc", sig(OSC_B_COLOR), width: 1.6),
                         line("oscv", "c", "posc", C[:down], width: 1.6)],
                 overlays: osc_legend)
@@ -367,9 +383,9 @@ interpolate: "linear")]
           e = osc_expr("rd")
           fmt = "osc === 'OBV' ? '.3~s' : ',.2f'"
           [text(x: 10, y: 18, text: sig("upper(osc)"), size: 13, weight: 800, color: C[:muted]),
-           text(x: 170, y: 18, text: sig("isValid(rd) ? (osc === 'ADX / DMI' ? 'ADX ' : osc === 'Stochastic' ? '%K ' : '') + format(#{e[:a]}, #{fmt}) : ''"),
+           text(x: 170, y: 18, text: sig("isValid(rd) ? (osc === 'ADX / DMI' ? 'ADX ' : osc === 'Stochastic' ? '%K ' : osc === 'Aroon' ? 'Up ' : '') + format(#{e[:a]}, #{fmt}) : ''"),
                 size: 13, weight: 700, color: C[:blue]),
-           text(x: 300, y: 18, text: sig("isValid(rd) && #{e[:b]} != null ? (osc === 'ADX / DMI' ? '+DI ' : '%D ') + format(#{e[:b]}, ',.2f') : ''"),
+           text(x: 300, y: 18, text: sig("isValid(rd) && #{e[:b]} != null ? (osc === 'ADX / DMI' ? '+DI ' : osc === 'Aroon' ? 'Down ' : '%D ') + format(#{e[:b]}, ',.2f') : ''"),
                 size: 13, weight: 700, color: sig(OSC_B_COLOR)),
            text(x: 420, y: 18, text: sig("isValid(rd) && #{e[:c]} != null ? '−DI ' + format(#{e[:c]}, ',.2f') : ''"),
                 size: 13, weight: 700, color: C[:down]),
