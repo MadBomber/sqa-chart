@@ -29,13 +29,16 @@ module SQA
       # @return [String] Field name (and legend label) for an SMA series
       def sma_label(period) = "SMA #{period}"
 
-      # Converts store rows to chart records, adding one field per SMA period.
+      # Converts store rows to chart records, adding one field per SMA period
+      # and per indicator series (see {Indicators}).
       #
       # @param rows [Array<Hash>] Rows from SQA::Store::Market#prices
       # @param sma_periods [Array<Integer>]
+      # @param indicators [Array<Indicators::Request>]
       # @return [Array<Hash>]
-      def records(rows, sma_periods: [])
+      def records(rows, sma_periods: [], indicators: [])
         averages = sma_periods.to_h { [sma_label(it), sma(rows.map { |row| row["close_price"] }, it)] }
+        averages.merge!(Indicators.series(indicators, rows)) unless indicators.empty?
 
         rows.each_with_index.map do |row, index|
           record(row).merge(averages.transform_values { it[index] })
@@ -64,15 +67,18 @@ module SQA
       end
 
       # Extra calendar days to fetch before the visible window so the
-      # longest moving average is fully formed at the chart's left edge.
-      # Trading days run ~252 per 365 calendar days, hence the 1.5 factor.
+      # longest moving average (or indicator) is fully formed at the chart's
+      # left edge. Trading days run ~252 per 365 calendar days, hence the
+      # 1.5 factor.
       #
       # @param sma_periods [Array<Integer>]
+      # @param indicators [Array<Indicators::Request>]
       # @return [Integer]
-      def warmup_days(sma_periods)
-        return 0 if sma_periods.empty?
+      def warmup_days(sma_periods, indicators = [])
+        bars = (sma_periods + indicators.map(&:warmup)).max
+        return 0 unless bars
 
-        (sma_periods.max * 1.5).ceil + 10
+        (bars * 1.5).ceil + 10
       end
     end
   end

@@ -1,5 +1,19 @@
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-21
+
+- Indicators on price charts: `PriceChart.new(..., indicators: %w[bbands rsi macd])`
+  and `sqa-chart --indicators` (`-i`). Bollinger Bands, EMA and KAMA are drawn
+  over the price, Parabolic SAR as dots; RSI, MACD (with its histogram),
+  Stochastic, ADX with +DI/-DI, ATR, OBV, CCI, Williams %R, MFI and Aroon get
+  a panel each between the price and the volume, with dashed lines at their
+  customary levels. Names take a period: `rsi_21`. Computed with sqa-tai
+  (`SQA::Chart::Indicators`); drawn by `SQA::Chart::IndicatorSpec`.
+- Legends sit above their panel rather than over the lines, and the theme
+  has eight series colors instead of four.
+- `Spec.build` takes `type:`, `sma_periods:` and `indicators:` through
+  `Spec.panels`.
+
 ## [0.1.1] - 2026-12-13
 
 - Require `sqa >= 0.0.39`, the first released `sqa` backed by the SQLite

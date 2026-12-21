@@ -26,7 +26,7 @@ class CLITest < Minitest::Test
   def test_parse_options
     options, = cli.parse(%w[ibm -d 90 -t line -s 10,30 -W 80% -o x.svg])
 
-    assert_equal({ days: 90, type: :line, sma: [10, 30], width: "80%", output: "x.svg",
+    assert_equal({ days: 90, type: :line, sma: [10, 30], indicators: [], width: "80%", output: "x.svg",
                    list: false, help: false, version: false,
                    dashboard: false, peers: %w[spy], refresh: false, open: true }, options)
   end

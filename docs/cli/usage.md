@@ -14,6 +14,7 @@ between or after the tickers.
 | `-d`, `--days` | `N` (integer) | `180` | Calendar days to show, counted back from the ticker's latest stored date. |
 | `-t`, `--type` | `candle` \| `line` | `candle` | Candlesticks, or a single close-price line. |
 | `-s`, `--sma` | `LIST` \| `none` | `20,50` | Comma-separated moving-average periods, or `none`. |
+| `-i`, `--indicators` | `LIST` | none | Technical indicators over the price or in panels below it, e.g. `bbands,rsi,macd`. |
 | `-W`, `--width` | `N`, `Npx`, `N%` | imgcat's choice | Display width passed to `imgcat -W`: character cells, pixels or percent of the window. |
 | `-o`, `--output` | `FILE` | — | Write the chart to `FILE` instead of displaying it. The extension picks the format. |
 | `-l`, `--list` | — | — | Print the tickers held in the market store and exit. |
@@ -57,9 +58,44 @@ sqa-chart IBM -s none          # none
 ```
 
 Averages are fully formed from the first visible day: sqa-chart fetches extra history before the
-window to warm them up. Up to four averages get distinct colors from the theme.
+window to warm them up. Up to eight lines (averages and overlays together) get distinct colors from the theme.
 
 Values must be integers; `-s 20,abc` fails with `invalid value for Integer(): "abc"`.
+
+### `--indicators LIST`
+
+Each name adds a technical indicator, computed with sqa-tai over the stored bars. Overlays are
+drawn over the price with the moving averages; the others get a panel each, stacked between the
+price and the volume in the order given, with dashed lines at their customary levels.
+
+| Name | Drawn as | Default period | Reference levels |
+|---|---|---|---|
+| `bbands` | upper, middle and lower band over the price | 20 | |
+| `ema` | line over the price | 21 | |
+| `kama` | line over the price | 30 | |
+| `sar` | Parabolic SAR dots over the price | | |
+| `rsi` | panel, 0 to 100 | 14 | 30, 70 |
+| `macd` | panel: line, signal and histogram | 12/26/9 | 0 |
+| `stoch` | panel: %K and %D, 0 to 100 | 14 | 20, 80 |
+| `adx` | panel: ADX, +DI and -DI | 14 | 25 |
+| `atr` | panel | 14 | |
+| `obv` | panel | | |
+| `cci` | panel | 20 | -100, 100 |
+| `willr` | panel, -100 to 0 | 14 | -80, -20 |
+| `mfi` | panel, 0 to 100 | 14 | 20, 80 |
+| `aroon` | panel: down and up, 0 to 100 | 14 | 30, 70 |
+
+Add a period after an underscore (or a colon) to change it:
+
+```bash
+sqa-chart T -i bbands,rsi,macd       # bands over the price, RSI and MACD panels
+sqa-chart T -i rsi_21,stoch,sar      # a 21-day RSI
+sqa-chart T -s none -i ema_9,ema_21  # two EMAs instead of the SMAs
+```
+
+Like the averages, indicators are warmed up with extra history before the window. An unknown
+name is rejected with the list of known ones. In Ruby, pass the same names to
+`SQA::Chart::PriceChart.new(ticker, indicators: %w[bbands rsi macd])`.
 
 ### `--width N|Npx|N%`
 

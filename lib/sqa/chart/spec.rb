@@ -5,7 +5,8 @@ module SQA
     # Builds Vega-Lite specifications from chart records (see {Series.records}).
     #
     # The layout is a price panel (candlesticks or a close line, plus any
-    # moving averages) stacked over a volume panel, sharing one time axis.
+    # moving averages and overlay indicators) over one panel per panel
+    # indicator (see {IndicatorSpec}) and a volume panel, sharing one time axis.
     module Spec
       SCHEMA = "https://vega.github.io/schema/vega-lite/v5.json"
       TYPES  = %i[candle line].freeze
@@ -18,31 +19,44 @@ module SQA
 
       # @param records [Array<Hash>]
       # @param title [String, Hash] Vega-Lite title (a Hash may carry a subtitle)
-      # @param type [Symbol] :candle or :line
-      # @param sma_periods [Array<Integer>]
       # @param width [Integer] Plot width in pixels (before render scaling)
+      # @param layout [Hash] type:, sma_periods: and indicators:, as {.panels} takes them
       # @return [Hash] A complete Vega-Lite spec
-      def build(records, title:, type: :candle, sma_periods: [], width: 1100)
-        raise Error, "unknown chart type #{type.inspect} (#{TYPES.join(", ")})" unless TYPES.include?(type)
-
+      def build(records, title:, width: 1100, **layout)
         {
           "$schema"    => SCHEMA,
           "title"      => title,
           "background" => "transparent",
           "data"       => { "values" => records },
-          "vconcat"    => [
-            price_panel(type, sma_periods, records.size, width),
-            volume_panel(records.size, width, date_axis(records))
-          ],
-          "resolve"    => { "scale" => { "x" => "shared" } },
+          "vconcat"    => panels(records, width, **layout),
+          "resolve"    => { "scale" => { "x" => "shared", "color" => "independent" } },
           "config"     => Theme.config
         }
       end
 
-      # @return [Hash] Upper panel: price marks plus moving-average lines
-      def price_panel(type, sma_periods, count, width)
+      # The price panel, one panel per panel indicator, and the volume panel.
+      #
+      # @param records [Array<Hash>]
+      # @param width [Integer]
+      # @param type [Symbol] :candle or :line
+      # @param sma_periods [Array<Integer>]
+      # @param indicators [Array<Indicators::Request>] their fields must be in the records
+      # @return [Array<Hash>]
+      def panels(records, width, type: :candle, sma_periods: [], indicators: [])
+        raise Error, "unknown chart type #{type.inspect} (#{TYPES.join(", ")})" unless TYPES.include?(type)
+
+        count = records.size
+        [price_panel(type, sma_periods, count, width, indicators),
+         *IndicatorSpec.panels(indicators, count, width),
+         volume_panel(count, width, date_axis(records))]
+      end
+
+      # @return [Hash] Upper panel: price marks plus moving-average and overlay lines
+      def price_panel(type, sma_periods, count, width, indicators = [])
         layers = type == :candle ? candle_layers(count, width) : line_layers
-        layers << sma_layer(sma_periods) unless sma_periods.empty?
+        overlays = IndicatorSpec.overlay_fields(indicators)
+        layers << sma_layer(sma_periods, overlays) unless sma_periods.empty? && overlays.empty?
+        layers.concat(IndicatorSpec.point_layers(indicators))
 
         {
           "width"    => width,
@@ -91,11 +105,13 @@ module SQA
         ]
       end
 
-      # One line per SMA, folded into long form so they share a legend.
+      # One line per SMA and overlay field, folded into long form so they
+      # share a legend.
       #
+      # @param overlays [Array<String>] overlay indicator fields (Bollinger Bands, EMA, ...)
       # @return [Hash]
-      def sma_layer(sma_periods)
-        labels = sma_periods.map { Series.sma_label(it) }
+      def sma_layer(sma_periods, overlays = [])
+        labels = sma_periods.map { Series.sma_label(it) } + overlays
 
         {
           "transform" => [{ "fold" => labels, "as" => %w[average value] }],
@@ -103,7 +119,8 @@ module SQA
           "encoding"  => {
             "y"     => price_y("value", "Price"),
             "color" => { "field" => "average", "type" => "nominal", "title" => nil,
-                         "scale" => { "domain" => labels, "range" => Theme::SERIES.first(labels.size) } }
+                         "scale" => { "domain" => labels, "range" => Theme::SERIES.first(labels.size) },
+                         "legend" => { "orient" => "top", "direction" => "horizontal" } }
           }
         }
       end

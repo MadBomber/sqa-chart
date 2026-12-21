@@ -7,7 +7,7 @@ module SQA
     # Command-line entry point: `sqa-chart TICKER... [options]`.
     class CLI
       # days is nil until given: price charts default to 180, dashboards to 365.
-      DEFAULTS = { days: nil, type: :candle, sma: [20, 50], width: nil, output: nil,
+      DEFAULTS = { days: nil, type: :candle, sma: [20, 50], indicators: [], width: nil, output: nil,
                    list: false, help: false, version: false,
                    dashboard: false, peers: Dashboard::DEFAULT_PEERS, refresh: false, open: true }.freeze
 
@@ -16,6 +16,9 @@ module SQA
       DESCRIPTION = <<~TEXT
         Charts daily prices from sqa's market store: candlesticks (or a close
         line) with moving averages over a volume panel, drawn inline in iTerm2.
+        --indicators adds Bollinger Bands, EMA, KAMA or Parabolic SAR over the
+        price, and RSI, MACD, Stochastic, ADX, ATR, OBV, CCI, Williams %R, MFI
+        or Aroon as panels below it.
 
         With --dashboard, writes an interactive one-page technical dashboard
         (Vega, in a web browser) instead: chart types, indicators, oscillators,
@@ -29,6 +32,8 @@ module SQA
             sqa-chart KO -t line -d 365        close-price line
             sqa-chart IBM -s 10,30 -W 80%      your own averages, 80% of window width
             sqa-chart IBM -s none -o ibm.svg   write a file instead of displaying
+            sqa-chart T -i bbands,rsi,macd     indicators over the price and below it
+            sqa-chart T -i rsi_21,stoch,sar    an indicator with its own period
             sqa-chart --list                   tickers held in the market store
 
             sqa-chart NVDA -D                  dashboard of the last year, opened in a browser
@@ -102,7 +107,7 @@ module SQA
 
       def chart(ticker, options)
         days   = options[:days] || CHART_DAYS
-        spec   = PriceChart.new(ticker, market:, days:, **options.slice(:type, :sma)).spec
+        spec   = PriceChart.new(ticker, market:, days:, **options.slice(:type, :sma, :indicators)).spec
         output = options[:output]
         return SQA::Chart.display(spec, terminal: Terminal.new(width: options[:width])) unless output
 
@@ -145,6 +150,10 @@ module SQA
           opts.on("-t", "--type TYPE", Spec::TYPES, "candle or line (default candle)") { options[:type] = it }
           opts.on("-s", "--sma LIST", "Moving averages, e.g. 20,50 or none (default 20,50)") do |list|
             options[:sma] = list == "none" ? [] : list.split(",").map { Integer(it) }
+          end
+          opts.on("-i", "--indicators LIST",
+                  "Indicators, e.g. bbands,rsi,macd or rsi_21 (#{Indicators::CATALOG.keys.join(",")})") do |list|
+            options[:indicators] = Indicators.parse(list).map { [it.name, it.period].compact.join("_") }
           end
           opts.on("-W", "--width N", "imgcat width: cells, Npx, or N%") { options[:width] = it }
           opts.on("-o", "--output FILE", "Write .png/.svg/.pdf/.html/.json instead of displaying") { options[:output] = it }

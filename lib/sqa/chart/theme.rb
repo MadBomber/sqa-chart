@@ -10,7 +10,7 @@ module SQA
       GRID       = "#3c3c3c"
       UP         = "#2ee87a"
       DOWN       = "#ff4d5e"
-      SERIES     = %w[#4dc9ff #ffc94d #e08cff #ff9f40].freeze
+      SERIES     = %w[#4dc9ff #ffc94d #e08cff #ff9f40 #ff7ac6 #a3a3ff #ffe6a0 #ffffff].freeze
 
       module_function
 

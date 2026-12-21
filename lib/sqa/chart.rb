@@ -49,7 +49,9 @@ end
 
 require_relative "chart/series"
 require_relative "chart/theme"
+require_relative "chart/indicators"
 require_relative "chart/spec"
+require_relative "chart/indicator_spec"
 require_relative "chart/price_chart"
 require_relative "chart/dashboard"
 require_relative "chart/renderer"
