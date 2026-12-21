@@ -73,7 +73,10 @@ price and the volume in the order given, with dashed lines at their customary le
 | `bbands` | upper, middle and lower band over the price | 20 | |
 | `ema` | line over the price | 21 | |
 | `kama` | line over the price | 30 | |
+| `donchian` | upper, middle and lower channel over the price, from the previous N days | 20 | |
+| `linearreg` | linear regression line over the price | 20 | |
 | `sar` | Parabolic SAR dots over the price | | |
+| `linearreg_slope` | panel: the regression line's slope | 20 | 0 |
 | `rsi` | panel, 0 to 100 | 14 | 30, 70 |
 | `macd` | panel: line, signal and histogram | 12/26/9 | 0 |
 | `stoch` | panel: %K and %D, 0 to 100 | 14 | 20, 80 |
@@ -85,7 +88,10 @@ price and the volume in the order given, with dashed lines at their customary le
 | `mfi` | panel, 0 to 100 | 14 | 20, 80 |
 | `aroon` | panel: down and up, 0 to 100 | 14 | 30, 70 |
 
-Add a period after an underscore (or a colon) to change it:
+The Donchian channel leaves out the current day, as a breakout screen does (`close > max_20_high_prev`),
+so a breakout shows as a close above the upper line.
+
+Add a period after an underscore (or a colon) to change it (`linearreg_slope_10`):
 
 ```bash
 sqa-chart T -i bbands,rsi,macd       # bands over the price, RSI and MACD panels

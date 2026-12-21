@@ -4,7 +4,7 @@ module SQA
   module Chart
     # Technical indicators a {PriceChart} can draw, computed with sqa-tai
     # (SQAI) over the stored bars. An overlay is drawn over the price
-    # (Bollinger Bands, moving averages); :points is drawn as dots over the
+    # (Bollinger Bands, Donchian channels, moving averages); :points is drawn as dots over the
     # price (Parabolic SAR); a panel gets its own strip below the price, with
     # reference levels where the indicator has customary ones.
     #
@@ -29,7 +29,13 @@ module SQA
         "ema"    => Kind.new(title: "EMA", period: 21, place: :overlay, call: ->(px, n) { SQAI.ema(px.close, period: n) }),
         "kama"   => Kind.new(title: "KAMA", period: 30, place: :overlay,
                              call: ->(px, n) { SQAI.kama(px.close, period: n) }),
+        "donchian" => Kind.new(title: "Donchian", period: 20, place: :overlay, outputs: %w[upper middle lower],
+                               call: ->(px, n) { Indicators.donchian(px, n) }),
+        "linearreg" => Kind.new(title: "LinReg", period: 20, place: :overlay,
+                                call: ->(px, n) { SQAI.linearreg(px.close, period: n) }),
         "sar"    => Kind.new(title: "SAR", place: :points, call: ->(px, _) { SQAI.sar(px.high, px.low) }),
+        "linearreg_slope" => Kind.new(title: "LinReg slope", period: 20, levels: [0],
+                                      call: ->(px, n) { SQAI.linearreg_slope(px.close, period: n) }),
         "rsi"    => Kind.new(title: "RSI", period: 14, levels: [30, 70], range: [0, 100],
                              call: ->(px, n) { SQAI.rsi(px.close, period: n) }),
         "macd"   => Kind.new(title: "MACD", outputs: %w[line signal histogram], levels: [0], histogram: "histogram",
@@ -49,6 +55,9 @@ module SQA
         "aroon"  => Kind.new(title: "Aroon", period: 14, outputs: %w[down up], levels: [30, 70], range: [0, 100],
                              call: ->(px, n) { SQAI.aroon(px.high, px.low, period: n) })
       }.freeze
+
+      # A name and an optional trailing period: "rsi", "rsi_21", "linearreg_slope:10".
+      PERIOD_SUFFIX = /\A(.+?)(?:[_:](\d+))?\z/
 
       # A requested indicator: its catalog entry and the period to use.
       Request = Data.define(:name, :kind, :period) do
@@ -78,13 +87,11 @@ module SQA
       # @param text [String] "rsi", "rsi_21" or "rsi:21"
       # @return [Request]
       def request(text)
-        name, period = text.downcase.split(/[_:]/, 2)
+        name, period = text.downcase.match(PERIOD_SUFFIX).captures
         kind = CATALOG.fetch(name) do
           raise Error, "unknown indicator #{text.inspect} (#{CATALOG.keys.join(", ")})"
         end
         Request.new(name: name, kind: kind, period: kind.period && (period ? Integer(period) : kind.period))
-      rescue ArgumentError
-        raise Error, "bad period in indicator #{text.inspect}"
       end
 
       # @param requests [Array<Request>]
@@ -117,6 +124,26 @@ module SQA
       def directional(px, period)
         args = [px.high, px.low, px.close]
         [SQAI.adx(*args, period:), SQAI.plus_di(*args, period:), SQAI.minus_di(*args, period:)]
+      end
+
+      # Donchian channel over the previous `period` bars (today left out, as
+      # a breakout screen compares today's close with it): the highest high,
+      # the midpoint, the lowest low.
+      #
+      # @return [Array<Array>] upper, middle and lower, nil until `period` bars have passed
+      def donchian(px, period)
+        upper  = rolling(px.high, period, :max)
+        lower  = rolling(px.low, period, :min)
+        middle = upper.zip(lower).map { |top, bottom| top && ((top + bottom) / 2.0) }
+        [upper, middle, lower]
+      end
+
+      # @param values [Array<Numeric>]
+      # @param period [Integer]
+      # @param pick [Symbol] :max or :min
+      # @return [Array] at index i, pick over the `period` values before i
+      def rolling(values, period, pick)
+        values.each_index.map { |i| i < period ? nil : values[i - period, period].public_send(pick) }
       end
 
       # sqa-tai drops each indicator's warm-up; pad the front with nils so

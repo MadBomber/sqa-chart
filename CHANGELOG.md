@@ -1,5 +1,10 @@
 ## [Unreleased]
 
+- Indicators `donchian` (channel over the previous N days, so a breakout
+  closes above it), `linearreg` (regression line over the price) and
+  `linearreg_slope` (a panel with a zero line). An indicator's period is
+  now only a trailing number, so names may contain underscores.
+
 ## [0.2.0] - 2026-12-21
 
 - Indicators on price charts: `PriceChart.new(..., indicators: %w[bbands rsi macd])`

@@ -56,6 +56,26 @@ class IndicatorsTest < Minitest::Test
     assert_equal [nil] * 5, series["RSI 14"]
   end
 
+  def test_names_with_underscores_take_a_trailing_period
+    assert_equal([%w[linearreg_slope 20], %w[linearreg_slope 10], %w[linearreg 50]],
+                 Indicators.parse("linearreg_slope,linearreg_slope_10,linearreg:50").map { [it.name, it.period.to_s] })
+  end
+
+  def test_donchian_uses_the_previous_bars_so_a_breakout_can_cross_it
+    px = Indicators::Columns.new(open: [], high: [5, 7, 6, 9], low: [1, 3, 2, 4], close: [], volume: [])
+    upper, middle, lower = Indicators.donchian(px, 2)
+
+    assert_equal [nil, nil, 7, 7], upper
+    assert_equal [nil, nil, 1, 2], lower
+    assert_equal [nil, nil, 4.0, 4.5], middle
+  end
+
+  def test_linear_regression_is_an_overlay_and_its_slope_a_panel
+    assert_equal :overlay, Indicators.request("linearreg").place
+    assert_equal ["LinReg slope 20"], Indicators.request("linearreg_slope").fields
+    assert_equal :panel, Indicators.request("linearreg_slope").place
+  end
+
   def test_warmup_covers_the_period
     assert_equal 28, Indicators.request("rsi").warmup
     assert_equal 35, Indicators.request("macd").warmup

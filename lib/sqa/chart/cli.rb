@@ -16,9 +16,10 @@ module SQA
       DESCRIPTION = <<~TEXT
         Charts daily prices from sqa's market store: candlesticks (or a close
         line) with moving averages over a volume panel, drawn inline in iTerm2.
-        --indicators adds Bollinger Bands, EMA, KAMA or Parabolic SAR over the
-        price, and RSI, MACD, Stochastic, ADX, ATR, OBV, CCI, Williams %R, MFI
-        or Aroon as panels below it.
+        --indicators adds Bollinger Bands, Donchian channels, EMA, KAMA, linear
+        regression or Parabolic SAR over the price, and RSI, MACD, Stochastic,
+        ADX, ATR, OBV, CCI, Williams %R, MFI, Aroon or the regression slope as
+        panels below it.
 
         With --dashboard, writes an interactive one-page technical dashboard
         (Vega, in a web browser) instead: chart types, indicators, oscillators,
