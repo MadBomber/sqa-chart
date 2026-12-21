@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-21
+
 - Dashboard: Donchian 20, KAMA 30 and LinReg 20 toggles over the price
   (off by default, their values on a second legend line), and Aroon and
   LinReg slope in the Oscillator menu, with reference lines at 30/70 and 0.
